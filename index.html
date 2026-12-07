@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Стречінг" />
+  <meta name="theme-color" content="#1F5246" />
+  <title>Студія Стречінгу</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #F7F6F2;
+      --surface: #FFFFFF;
+      --surface-soft: #F1EFE9;
+      --border: #E2DFD7;
+      --text: #1E2423;
+      --muted: #66706E;
+      --primary: #1F5246;
+      --primary-light: #E8F0ED;
+      --accent: #D47A5E;
+      --accent-light: #FDF1EC;
+      --green: #1E7E5A;
+      --red: #C84B4B;
+      --shadow: 0 4px 16px rgba(30, 36, 35, 0.06);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html { background: var(--bg); width: 100%; max-width: 100vw; overflow-x: hidden; overscroll-behavior-x: none; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.45;
+      width: 100%; max-width: 100vw; overflow-x: hidden; overscroll-behavior-x: none;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(92px + env(safe-area-inset-bottom));
+    }
+
+    .container { max-width: 1100px; margin: 0 auto; padding: 14px 16px; }
+
+    /* Header */
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; margin-bottom: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+    .brand img {
+      width: 46px; height: 46px; border-radius: 12px;
+      border: 1px solid var(--border); box-shadow: 0 4px 10px rgba(31, 82, 70, 0.14);
+    }
+    .brand h1 { font-size: 21px; font-weight: 800; letter-spacing: -0.02em; color: var(--primary); }
+    .brand p { font-size: 13px; color: var(--muted); }
+
+    .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .month-pill {
+      background: var(--surface); border: 1.5px solid var(--border); border-radius: 12px;
+      padding: 8px 12px; font-size: 15px; font-weight: 700; color: var(--text); min-height: 44px;
+    }
+
+    /* Buttons (Large & clear for adult users) */
+    .btn {
+      border: none; border-radius: 12px; padding: 11px 16px; font-weight: 700; font-size: 15px;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      min-height: 46px; transition: transform 0.1s, opacity 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 4px 14px rgba(31, 82, 70, 0.25); }
+    .btn-accent { background: var(--accent); color: #fff; box-shadow: 0 4px 14px rgba(212, 122, 94, 0.28); }
+    .btn-soft { background: var(--surface); color: var(--text); border: 1.5px solid var(--border); }
+    .btn-sm { min-height: 38px; padding: 7px 12px; font-size: 13.5px; border-radius: 10px; }
+
+    /* Desktop Top Tabs */
+    .desktop-tabs {
+      display: flex; gap: 8px; margin-bottom: 16px; background: var(--surface);
+      padding: 5px; border-radius: 14px; border: 1px solid var(--border); width: fit-content;
+    }
+    .d-tab {
+      background: transparent; border: none; color: var(--muted); font-weight: 700; font-size: 14.5px;
+      padding: 9px 18px; border-radius: 10px; cursor: pointer;
+    }
+    .d-tab.active { background: var(--primary); color: #fff; }
+
+    /* Mobile Floating Bottom Nav */
+    .mobile-nav { display: none; }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); margin-bottom: 16px;
+    }
+    .card-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      flex-wrap: wrap; margin-bottom: 14px;
+    }
+    .card-head h2 { font-size: 17px; font-weight: 800; color: var(--text); }
+
+    /* Plan & KPI Grid */
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+    }
+    .kpi-box {
+      background: var(--surface-soft); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px;
+    }
+    .kpi-label { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi-num { font-size: 26px; font-weight: 800; color: var(--text); margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+    .kpi-num span.plan-part { font-size: 15px; font-weight: 600; color: var(--muted); }
+    .kpi-sub { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+    .prog-track { height: 7px; background: #E2DFD7; border-radius: 999px; overflow: hidden; }
+    .prog-fill { height: 100%; background: var(--primary); border-radius: 999px; transition: width 0.3s; }
+    .prog-fill.done { background: var(--green); }
+
+    /* Workout Cards */
+    .workout-card {
+      background: var(--surface-soft); border: 1.5px solid var(--border);
+      border-left: 5px solid var(--primary); border-radius: 14px;
+      padding: 14px 16px; margin-bottom: 12px;
+    }
+    .workout-card.done { background: #F2F9F5; border-color: #BCE3CE; border-left-color: var(--green); }
+    .wc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+    .wc-time { font-size: 20px; font-weight: 800; color: var(--text); }
+    .wc-type {
+      display: inline-block; padding: 4px 11px; border-radius: 999px;
+      font-size: 13px; font-weight: 700; color: #fff; margin-left: 8px; vertical-align: middle;
+    }
+    .wc-status {
+      font-size: 12.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      background: #EAE7DF; color: var(--muted);
+    }
+    .wc-status.done { background: #D1FAE5; color: #065F46; }
+    .wc-people { margin: 10px 0 12px; font-size: 14px; color: var(--text); line-height: 1.5; }
+    .wc-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* Calendar Grid */
+    .cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 6px; text-align: center; font-size: 12px; font-weight: 700; color: var(--muted); }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .cal-day {
+      min-height: 68px; background: var(--surface-soft); border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 6px; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between;
+      transition: 0.12s;
+    }
+    .cal-day.empty { background: transparent; border-color: transparent; cursor: default; }
+    .cal-day.today { border-color: var(--accent); background: var(--accent-light); }
+    .cal-day.selected { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(31, 82, 70, 0.25); }
+    .cal-day-num { font-size: 14px; font-weight: 800; color: var(--text); }
+    .cal-dots { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
+    .cal-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .cal-badge { font-size: 11px; font-weight: 700; color: var(--primary); }
+
+    /* Athletes List */
+    .ath-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+    .ath-card {
+      background: var(--surface-soft); border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    }
+    .ath-name { font-size: 16.5px; font-weight: 800; color: var(--text); }
+    .ath-dept { font-size: 13px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+    .phone-btn {
+      background: #fff; border: 1.5px solid var(--primary); color: var(--primary);
+      border-radius: 11px; padding: 9px 12px; font-size: 15px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%;
+    }
+
+    /* Forms & Modals */
+    input, select, textarea {
+      width: 100%; background: var(--surface-soft); color: var(--text);
+      border: 1.5px solid var(--border); border-radius: 12px; padding: 11px 13px;
+      font-size: 16px; min-height: 46px; font-family: inherit;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--primary); background: #fff; }
+    label { display: block; font-size: 13.5px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+    .form-group { margin-bottom: 13px; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(30, 36, 35, 0.5); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface); border-radius: 20px; width: 100%; max-width: 480px;
+      max-height: 90vh; overflow-y: auto; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.22);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-head h3 { font-size: 18px; font-weight: 800; }
+    .close-x {
+      background: var(--surface-soft); border: none; width: 34px; height: 34px;
+      border-radius: 50%; font-size: 17px; cursor: pointer;
+    }
+
+    /* Attendance Checklist */
+    .att-list { max-height: 44vh; overflow-y: auto; margin: 10px 0; border: 1px solid var(--border); border-radius: 12px; }
+    .att-item {
+      display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+      border-bottom: 1px solid var(--border); cursor: pointer; font-size: 15.5px;
+    }
+    .att-item:last-child { border-bottom: none; }
+    .att-item input[type="checkbox"] { width: 24px; height: 24px; min-height: 24px; accent-color: var(--primary); flex-shrink: 0; }
+    .att-item.checked { background: var(--primary-light); }
+
+    /* Contact Action Sheet */
+    .contact-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 10px; }
+    .c-btn {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      padding: 13px; border-radius: 13px; font-size: 16px; font-weight: 700;
+      text-decoration: none; color: #fff;
+    }
+    .c-call { background: #1F5246; }
+    .c-tg { background: #229ED9; }
+    .c-viber { background: #7360F2; }
+    .c-wa { background: #25D366; }
+
+    /* Lock Screen */
+    .lock-overlay {
+      position: fixed; inset: 0; background: var(--bg); z-index: 2000;
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .lock-overlay.show { display: flex; }
+    .lock-card {
+      width: 100%; max-width: 390px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 22px; padding: 26px 22px; box-shadow: 0 20px 50px rgba(30,36,35,0.12); text-align: center;
+    }
+    .lock-card img { width: 72px; height: 72px; border-radius: 18px; margin-bottom: 12px; border: 1px solid var(--border); }
+    .lock-err { color: var(--red); font-size: 14px; font-weight: 600; margin-bottom: 10px; display: none; }
+
+    .chart-wrap { height: 260px; position: relative; }
+    .stat-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 15px; }
+    .stat-row:last-child { border-bottom: none; }
+
+    .toast {
+      position: fixed; bottom: 88px; left: 16px; right: 16px; max-width: 400px; margin: 0 auto;
+      background: var(--text); color: #fff; padding: 13px 16px; border-radius: 12px;
+      font-weight: 700; font-size: 14.5px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+      display: none; z-index: 2500;
+    }
+    .toast.err { background: var(--red); }
+
+    @media (max-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .container { padding: 12px 10px; }
+      .desktop-tabs { display: none; }
+      header { flex-direction: column; align-items: stretch; }
+      .header-right { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+      .kpi-num { font-size: 22px; }
+      .cal-day { min-height: 54px; padding: 4px; }
+      .mobile-nav {
+        display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+        position: fixed; bottom: calc(10px + env(safe-area-inset-bottom)); left: 10px; right: 10px;
+        background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+        border: 1px solid var(--border); border-radius: 22px; padding: 5px;
+        box-shadow: 0 10px 30px rgba(30, 36, 35, 0.14); z-index: 900;
+      }
+      .m-tab {
+        background: transparent; border: none; color: var(--muted); border-radius: 17px;
+        padding: 7px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+        font-size: 11px; font-weight: 700; cursor: pointer;
+      }
+      .m-tab svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .m-tab.active { background: var(--primary); color: #fff; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 6-Digit PIN Lock Screen (entered once on device) -->
+  <div id="lockOverlay" class="lock-overlay">
+    <div class="lock-card">
+      <img src="icon-192.png" alt="Лого" />
+      <h2 style="font-size:21px;font-weight:800;color:var(--primary);margin-bottom:4px;">Студія Стречінгу</h2>
+      <p style="font-size:14px;color:var(--muted);margin-bottom:16px;">Введіть 6-значний PIN-код (один раз)</p>
+      <div id="lockError" class="lock-err"></div>
+      <div class="form-group">
+        <input type="password" id="pinInput" maxlength="6" inputmode="numeric" placeholder="••••••" style="text-align:center;font-size:24px;letter-spacing:0.3em;font-weight:800;" />
+      </div>
+      <button class="btn btn-primary" style="width:100%;" onclick="submitPin()">🔓 Увійти</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <header>
+      <div class="brand" onclick="switchTab('today')">
+        <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAIAAABt+uBvAAAre0lEQVR42sV9d5hkV3XnOffeFyp1mA6Tc1Sa0SjnkUASYIIAkwxeY6/BGGMv2LAs9mJjMGDMZ4O1Nl7p47NxQBhjY4yREZKQFUCjrBlJMz2xZ6bT9Ez3dKz43rv3nP3jhXqVeka73t1Sff3VVL16dcO5J/zO7xzhc4eeQUBABgBmRmAGMGT6coUVvb0SEYAZEOoPBgBoeCf9EcYXQOqypq9wh68v8VjqKxzeP/oRxPoXkt/l1N+GryIAE5cqpcCrCIECBQAiAAKiQABQ4Q8gADMDsGFmgtW9ff1dBYrexAseMXZYu/qYEaC+3Bj+8oU8cMnPsOUSRsDUW0sOTGCh0O0pVS4vMpJAEQ4UmQUKFV5IRABAzAiwYXCgN5fTxrTfLgTkJjFps17t1g+TbY62k1+tHF24XOEFLjuHwsfsZvJCyOLivEEjhABgAGGABTMQETMbYmDeODjYk80GHVeHkVt3I/wV4NSyYf0NbpoSJ7LfYc7nmxUzcusyJMeML+Am3HA4AQCIyXYzhe5eihYEmBmIBTMxMDMTmXX9/V3ZrDam46Fqv+eYrBk2byO220y+oNF3mBEzpHVOvEXhJOKP4y3j9MYwh+8wMMZLmR4ckbEdJ1/oMUTMFN5PMDMwBNos7+5Zli9orWM11zRTxqVEF9tNpu1acmf5wfhGrcsa2opoYTDWr5EIMGPqA+BwxzjZuUjsGtRhW/2HRJTJZDPZgtaGmYlJMbAxlHeclb092uhoNzrtX2IqOP7ZurJNG6xoNcNJYDSz5Nhho4Zt2GYETEt+XWEloooAhIwU3ZaBEQEo+XGMJQc50TPpFWds+YWULCER5fKFwK+RDoSQioiYeFXfMoGgCRDPK/0IyZwibY3YIlkN+wsAIOLvxtqa4xnHN4lcjfqCYOP2YKJjGABZhBIVC4uoq4HoNoLTQw5/hTG93gxUXxhO20PM53vmZqcASQTa9OZzXZmMNozh2nY6AYzMIpQXrl+G7bQHNr4WqQ3DduomPjSMwMjcoN/bjihaHUhUSvgy3gZu9Lnqx4ujBeZYXjltPSKbRkSW7ViOqwOtBOBAdw8BAggmTm9vohdTAsKc1n+MjQLK0fGH1gOe9iE5vYZc3+VIPBJLyYDYoG4x9Wtct1zxgY5Gyhx+Mf6AU2c5ft1kWpPRRp8gM+UyBa9aUV2ZTN5xSVMnHyN9fDj1T2xxcBoOWrOLknZrsWmtmJmIEAEFIjITGQYpRKxyWpwshrol4cYX6S3Axu826b5EWac1VLxVZFhZtrJdtayQRwwFljF1ktsMCdo6MNjeV8X2xyhxcpPvGUOWxEI+wwReoBkhaykhRLVa84NACtniPDBCh2Cmye9onDS3sTuJ4FB0CadMB6LrZnF+dkQKiLVXZ78Ez+/BtQQ+nV3f2Mga4kI2N1tcvP8nTz71ysHJ2blatTrY3XPD5Ze+9bZbVvUPLJZKQmDL/bldZMedw66may4sxgNgJizOj6bUe+u6XJBz29bWIXcaZfQwZLryXU8NHfnUX9x7aPiElBIRvUrZaDJEG9eu+dKvf/iNN123uLgghOj4U5gWa4ZmhbBEaJ3exfYLhYBYnB9pvGKpryXhZttpx+tynng//MgQ5bPO3leO/NIffrmmTSHjkjaGyK9UEBGlrHi+0fobv/vbb77pusVSWUqR1s/xMJpEKeVpciyl7aU5VCPYZCFjpyn+FFjElwtu4xZji6Zt/THsoNrTg27x+5iVFHOl8m9/7X9Wa37BdXWgTRwtGOYg0K5lSSk/dffXxqembUsRU1rfxW41cnNkEwceiU7m1qVhBmTAVv+BodHfZhDEyIzMwIzESAzEQNHr8J/hBUj1a9o/Q4+DCFO3EsRILOI7RH+14Wwm98O9zx4eHy9ks4HWHLnnmGjYQGvXtk+dmfr2Qz/OZDLGpEeCTTek9JsgGLDDUIFBcDgegLaziG4L0UQEXFjsy2kHOi0Z3Oy8tRWupggbUTDjky8flEpR5HRy4g8n9yEi17Z+uu8VPwghiPNE6nz+cB7rg+T2V6b9Lg4BsyWUeMpmcnoBEo+w4exH7gEy8NIxixBY9f2J6XOWVInd4fReMSMiAyhLTc7NFStV11LaEGLnqWD7GbQOpI1mFR1HKzqaIY6BhfjUJVLD0G76nMIjeElQgwEBtdFa69SRxwYANXLIGREDrX2tW61DQxCC7fGSttuEdQe1jgZ1irBE24lg5IdiW/gXlxC4VOCOTWqR64eHyGQdu5DLMbW9RyJEYJgzjpN3XTKmAYYjbgnJU4HyhXkmDTaHW08jAINY6gYCQDSsB2PHo8PcRhoacZ5wSkxMjm3vO3z0+MSE49gN6FE9uIviMNe2x6emn9i337VtTpaz3W5H4WqTz8vnx2u5A0gb3qdpAbhZ4zFyJ1isdRUwWdDG7Q2zJfFXiNh13Z++fHDkzBlbqVavCeP4mwEsKc4tLPz78/ss2yau42ORlGAcq2MDhMnJm6LxzWRaIv6iiGKoTjuvKAYOIiNL3ORnRvBLyjfAlDnADt4OAgMBYVqV1qWZjFk10OdIydzW5EQaOlTdNuDa5QMhBkrcEIzGAFBnhCZRRdwYbXAKWkJmQCDCdmukMG2hmRsQ99RhbDyt2GTnWpVUC+yaVpxY87xLN21wbdvT2lYWE7WFlBBREzPzzi0b/SBoGlZs9/j82HZD0IPQgtEkZqkpf4eIom67MQqz04BS8xM51mzcqN9SGBS2ebMx1Maa721ateIj73qnlIqbfAWMMAiOM3i/+p53XH3RjkqlIhA7ePgXGCDWn5weJ3a4EgGABWEdTOMUcrWkK7Z0ML/ERQxMACAsp2LgE//pvT9/x+2LxaJEwaHxjxU6AyiBi8XSm266/o8++l8YLWG5gAKYIzfiVUfQrfarXXqkxYsQGEHauES8FR9OPP/O8VI+J0pL2C6i0QuT3uThSqn4phuuyyhljBaNuSMEIALJ8I7b9gTVcun0ULAwjqyFZQtldzJkF7o6bT2YtroLUFFKcyTGAVIiiACJaowy0citmA8idvBMGACF5QDpYG6idvZIbfokVeaNDlDInTt2vfM1e77xwEP9y3qNiWBNZFBKnptb+Lnb99x85ZXnxobm9n1PKVtmupyBjZkVO6zulaBsDjxqgINThgXD2XDr0iSD7KTZGbGeGAHAczMn05KDnRIZKWCXLzC5y8wA0nLA+LWzxypjB/25cQ4qiCikzaQhu6z/xvdqdD7wh1/ed3w4Y9vaaL9cRUQvCC7euP5bX/hcTsGZJ+/j4hlpOaQDZgblWD2rcmt2ZlZsBeWYwEOAzu7Zhcg8LuFmqgjseDXu5oXoRyZCaUsBtTNHisf3+rNjAoWQrrCyzERMgMLMn148+dLaq96wc/OmZ4aGso4T7i+irNa8i9avX7V8xcgLD+uZUeVkyRiUNiICk545NTd1stizsrD52uyqHcRI2sc0qMZtdTknFhk7Z/FDO5QA3AqgXZTzf8YoYGZhZ0xxeu7wE7XJQ8BGKAtQEBMQxUdXACIYYwzNl0qIIgG+mVlKMbe46PmBCM86AoMAYgACYEAlJOv5idkXvl8eH+refpPVs8oENYhcX07DjdAi9BeywYKBAABBMTWp8hDCxLYwIKczL6m8TR0KZgIhlGVXTr0wP/QY+BVhOQAMoT8aMkNQMBs2vmEhu/qrfm18+pySMhXNs6XU2PR0sVJSXYOGJXgeWg4IAcRJtg+lI0D4k0enpke6dtyc23wVETGF6b3I9kTuINblh9tITggdRM4nc9rdARXnvTD2kTlxYTENCyaqLTQB3EqrQGISUgnWcy/+W+nk81JZqGwyBAlDS2vSAaMQuV5rYE1u9faVWy57+uDhV44ddx2HYyeemB3HOXJqdO++F990yw2B/y7v9OFgdsyUZ4AJpSWUjSiAgdigsoH1/EsPerMTPZe/DpTLxgcU8WniNOeCmkhXmIIgo/CvWQ+rlCikwVJGbJRJbEonYXMSho2wbKiVpp/9vjd1UjouM7M2AIBCkNHMjE5eDSzPrNhUWL0t37eKAV88fOgz9/6lH+iMsrieCwRmRhSf/vN7XNe55Yqr1bYrS3OTCxNHa5PDeuEseWVAI6TFROFRkJZbHT0QlOb7r7lL5HpJe4gCWsICTGFc3EiWiN+L2U/J/KanT7TjOnFL1rQpW4rxMkXZWpQ2V+enn/xHmj8rnAyTieMsNIFn9a3Lb7m6sHJzprs3YBo9Pfn8wUNP7H/ppy+/UvF817IMMQpk5mqlEmoxicLTgZTy5l2XvfbqK264fNfGNWtsqWql+eLkidLx5/2pYWnbobAAIwpp/KrMLRu48R2ia5C1BygbUhuQUr/YkE2tIyypVFmUrp+aPtHEtMAmaKvh5LYkTMJdlwqqC1OPf9ssTknbBaYITkEwXi2z6Yr+3Xdmu/tOTow/9fLLT7y478XDR6bmFlCpXDYjURhDMb7B1XIlyWtLiQBQLFdJB4Pd3bsv3n7rVVfdfMXubRs31MoLM/t/XD72tLQyoWJmBhBI2heZ7sGb3yO7BmI5wrbAPbZlFXCc2UjW6WxqgZoj36UdnuRAoJAUnH3svmBmXNoZYorwNhRGB5lNuwevfdPc4sLX/uGfHnzuhXOLCwjoWI5lqVDdMNXlmZmq5WrTYAQiIvqBrvo+Ay8rFO64+or/+ovvWzEwOP3Cw+UjT0llM+loyAI58GXXwOCe94KTYxPSnVqS8Yh1DKuBKtQYwyKmFwhbQ3hugYuShY8oBgxSqXNPfrc6ckC6GaaY/4CCjZa9q1bf/v5yoD/0xS89+cqBZT29lqWYIcEtmtzZ5Ii1JpYRUSAiQmBobm7+yu1b/+aLnx3s6p545G+D6VNCWSn4VZigZq/YPHjzuwwn+Uvs5CByazo45fuJNugbpxzKFCIVOSQJHAVARNJxFl55onzigLAzrCkmwDET68DPrN+ZKfTc873vPXXo8IqBQSnQGENkmDtS0bATPsdsiAJtEGDF4MCLx0/8yd/c52RyuY2XmyBg4jDVwyyIWCi3Nn5sbv+jynKSODxm1wBjHTALp0YhcTLG2GIDhQAggAiIOUHmicPpRTh2SNYjDnlW9Y+I2ZBUbm3s2PzLT0jLJm2YAAyAASAB2qDM5FeuPzU5cf+TT3cXCsYYhpS081JnGJvB3oawOQiCZd2FB55+5vDJ4cLK9cIpUBCwYTbEhoCINUnlLg49XT51UCiXiRqyD8RsiCl8MhOlPwKTmiOBiMUhzE5x7B9wOtmFjcByKCKMgoPKzAsPCjJhng2Y4gQjkNEi35Pt6X/pyJGpmVlLygbIKrrF+fEA0UEHKiHnForPHjjgdvWKrgHWBgiAGYjQMBIhMQLOPv8QV4ooVIucRt4cppDS+AlpQCVJPUd5nchoRy59qM0wEXKKkzrEJG174eBef2oClEPEzAgERMzMSMyGrJ6V0skcGB72tUZATv9Cp+iSXwXjlYw5eGwYlG33rkjkPVx4JmZjhFB64dzcgSelZUXDBqaUKDCGSYRGuDotKwgips6m17IuO+GT4qsjtJEZlaXnphYPPiuVDdqEghqSZ6NDSeD0rfINHRsdk1KFG4NpgBGXzh/VL6U22AIQsVLy6Mh4zQ+cZSsozJakzg0DAJGynNLRF7zpcVQWx3eipiQwLoVHiGbcuG5cuG0+NzyOUlmLQ89QtQhCUOowc6zRGKTT079YqoxPz4TUA8Q0C7SeFcHz4aOt2WxmBibbsiamp2cXF92eQRaKjYZEdXK0SwwIXmVh6BkUIgllGjIQS4CJzGHUWsek69yMRuwQm2BaZemF6dKJA0LZZEISOicPYiatwXac7mWT56an5xdsy4oSrnVIlaE1QcvpdMV5MEECUErNFhdPT0253b2gXKN1tEeGyMS7pjUoqzxyKJidFJbdwA9eysVDRgyjrVAJCg5fYGeeOGLMuGVh2aUTB01pEVAwMRMAI1P0BALSWmS63Hz3yOnTpUpFCtl4uhKiNdfDoZAJhchLkWsaPCMlRblWHR4dtbJ5ke0mbSBSBxhpl+hYS6qUi0f3i3qW6XwYGtatqGCAWByxkfiSYsAAUEIWAWlqlfLwQYGSTay0mYEoUuIMpI0s9EknMzw+HmgTRYZJ+JhQrWJyciyy2JKLbJNESHiqCKA1HTl5SihHdQ9wZJ4pcVZihU0oVOnkIVMpolQpgx7TXCCeYOjARftoAIiABQClGWKASdKlgaoce1skLeWdHfWmxlFIJgKC0EliBqC4DIRIdfcZECdPT6KIPPkwYhCI8VHDxCvHVNYA29CZ6u+LuJ4q9JCFEMdHx30ydu9yNkQEBInfFp8yMoioZ89VJ0chSuRiTNOMDSvHuEhz3ifcVE5VnXCadp1+RlGfELIycow9HxiQABkECcGIFCfGiYGl07u8VKmNnjlrKSvcTUQMAn3NRZd053OaDLat4UJuG/AJACbKu+6Nl+/SRod5V2K2LWtsanqxVHb7BgGlIEZCJEASyAIJkBAJkQQaXRk9imkiXZp1j1BPRbOMfG1G4ChxyJz2j9oWo4QXIRq/VpkYAaFMaK8i+YnUNDCTNqSsTG//zPzcmdkZy1JJsi4IzBtvvGHN8kFfB9jOTY5DPW5RgOhrvbyv922vfU2IyYYgpWWps7Nzk9NTbm8/2Bkyuu6cEANBaFWJCYSoTo6SX0EUia9bJ9tzHYzi2A0IPSfBceVP5MVQHFfEYkqxtDIxowwW5oLZKSEkmDj4aPCXkLURbt7tWTZ2ZnJusSilYGABGBjd5bpX79ixYcVKHWhsb1mhbe5SIAZBsHb5imsuvaQnl9eBDhF6KeRiuXJybCzT1SNyXRRoYox8smjEQAxMxELphTm9MAdCcDzyyC0hIJPabIqWgomIOrrybR8kpArmpk21wiBSVp2imjMCZiAdiK4+K5MfHhureYEIs6YCfR1sWL1yeV/vppWr2EAagU7CDm7LCgVAgcywdd2aFb2FzatXe74fanyBqHVw5OSotF2rp5+MAWYwyInWjYeHgFSrerNTKFVjjLNEoia0YgiEUa7gfHlnFCj9mXOsNTNQrA+ZmAxTaEQMk2Fr2QAIOTwxgVKE4ipQaOIrLr5YSbF13ZpsxqGIb1sfbaoKhOvEFYwyl27G3bV9q0C86tKLiVkihnASIB4bHdVMdt8KIuDQUETiz/EIgRmZTO3cmVeboREJAsLIhGBCPRs/Q5UdriAhM1CwMBuj2JSKapijAw8M6PQtr3je8YkJy1KEBIBEYCt11Y4dlZq3ac3qtcsHA61FR6JlYxoaMQj0qv6+bRs2lCq163buzLiuIQrX1LLsk5OnF0tlt38VSCtajmTzEnNPAITB/CwzJU5ZLBn1+cYzjUKcpDgjxQFpxN7S3h0DEhldXkDE0COC6MRHCizCgYTM9q84Mzs9dmZKWYoBEIQOdH+hsHXtmqrn9ff0XLRhg+cHzX5pB1o8Inqet3Xt2uXL+qo1b9v6dav7B3zPF4AEoCw1MT1zemra7RsEaUNYT8oEaSowM7FhYF0qkjGJyW2olWqKZrBevYKJd79UvSUCILIJTKUSRe0UqaDQXgADMnrlsr12a3Zw+cTk5Mz8vJSCARVK3/O3rFqzrKfbN0ZJefGmjUbrTryRVupEoM2lWzdbSnlG93TlL9qw3vf9EORXQszOLQyPjGaW9TvrtweVaowaUEpLhh4JUrUCRkNYF4dLh6nR9jWROPk8lGAi8moUlwGDieElBg4Cr1rpuvLmdW/5ecvNPPT0szo2ulIKYt61fattSWbSOti2YZ3r2MSM2M5BbAKQmRzbumTzZkMGkIWAay67hADCwv9QAn74070oYO3PvLP7hjv8apV9PwQymBKHmoHBeD4b3SmA4WbucxSsRmcjBMGA6/9oeoRjpTA8TX0NEU2tqhmW3f7WtW98t4f4u/d8/buPPp7P5o0hZCCmbC571SUXB4FGhpofrOzr6+kqaDIxGwWRo1gEIw5G3Z0NDHUX8utWrvB8HwE939t98Y7u7q7AEABoQ7l87od7n/roH99dCYK1d9617HXv1Kh0tQoomDmyZSGEaDQQRWFBemohQMJ1fzBRr6qBXZpiJbYjrzFDVGePRGGSFaXUtarsWzFw510DF+08cPjI57/x16+cGOnO5kw4f0DPDzasWrl93TrPDxDBGK2EciyrVK2mXZ0OYszMrKSSQhjWiOD5wZa1a7etX7fv6NGMZTMBA2ez2e89+sTRU6Of+/AHrrzhFrt/4NzD3w/OjluuG3logEQsGdpUsjEzpvUfAyECMzLU8SBug/5wawmalCgUE8XAO/rVirN119r3fnhgx87vP/zIh77wh4dOjvYWChSziC0pi8XFO666oiuXDWFpJeW5hbn5YlGgaJX01lptKeVCsXhmZkZJxYBsIOPYb7z5hmqpFFYlIiIz9xTyR0ZGfvHTn/v2v/5b/7aL1r/3Q9lLrvZqtdANMiHurixWsn7kktJbTqOJMVgY4kFxNA3pFGwEfjRV/jALKWUmH2IIxvdrlUr3dXesf8cv2t09d3/zvk/f83XfcC7jBtonJBTCUtbZ2bnrL730XXfcXqyUhZQIYNv280OHFhZLUghuD7JykxtdrlSe2v+SbVkAIJQslktve82td1533fTMjFQShWBmHQRZ1zXAv/21e//gnq+jk9341vf13vT6wPPJ9xEloJCZnJAWcEMzlM5uIgKA/NgnfqMuKulq0vjdyGsPgUTbXjxyoDp2EgHZsvtf/7Orb339ubnZ37vn3n987PFCIQcCNZMAlELUgsDzgrfvueUzv/IB17a0IQEgUATGfOWb35orlZVSLcWorIOgVWkj4Oz8whv33GIrFRa4Som333BdEJgXjxzRxriWCr8upXBdd+/LBw8cH776ou2rd13J+e7yqePkV7XnWYOru3deqSNojQi4vZFIscDlRz/+653pYYCI+VzGdRyBGMZkqGyjSfT0rXjzu5dfcc1zL+3/+Ffv3jd8vLerwAyIUgrh+X6pWN68cvXv/NL7f+VtdzFTEPgCURtdyOcefWHf3z/4cC6TDSMARk7nBXQQYAvW6NrW5MzMxjWrd+/YVqlUhURDbAn5uhtvuGjjxqMnT45OnAaBjuOAEMSczbrHRkYfeeqZjStXXHbt9daazd5iUfWv6Lr8amvZMkRwHTuXzTi2rY0Jf42bwIsEFDlx+khcfZYaaEgsFEgM9z3wo3K1uufKK1b39zuWVegq2FKxAWmrbz/wwFf+7j6fTT6TZRCEWPF8rf2Ny5fftefmu/bcsqyrq1Qpx/lsZgalrI/80R+/dPx41naJCLBhgYjIK1e4oZiQAVAK9Hx/6/r1f/v53xeh4RAIDESUz2YXyqV/eeTxf3rokaMTE0LJnOuGLmK15gnm33z/+375ne8ArUGgBlpYWKx63viZqceff0Eq+wNvf4slBBEl2dU4hRGrmOGJw6l4uk5fIKKufP7R5/f91t1/1pPNTs3Nr14+2J3LrVzWe8sVl29eu+7fntz7z48+lrGVbakg4Eq1KpS8dOuWt+255dYrdnflM+VKxZCRIiKxGUO5bPbBp57+nT+/t5DPhQ150pBr2L3IK1fCwve03COAknJhcfELH/3IO+64bbFYUUpGEmcCKWUhlyuWa488+8J3Hvrx/kOHtB/kcjlbqYB0qeq99bZbf/a1t45PTj7y9HNj52bmS6WRsbFV/X2zVe+rn/jYm2++YW5xUUqEJiJQiB4OTxyBdgx2TdSTL/zJ33/n2aGhb3729x997rkv/919swuLZAyzcRw3AO7KZQMdlIvlnO1cc+nFb7l1z3WX7co6VqlaCYIAY7oth6+ILcf+jS/98QuHjubz2VCvMbLgVG6OyCtXWtsSIIAQolKp7Ny65a+/+FntB0m9PcdpSEupfC5f87y9+/f/88P//uS+l4peLZcvOLa9UC5JY0wQAArLsfPZ3O/88vvfcNON7/nU7162ZfNnP/yf5xcXpVSpTH1dEyvDrZw7ZCYWmMlmFoulM+dm54qL+WyWtHEspVxHIDKCMGZ2YXFgWc8brr3ujTdcf9m2LbayPD8IDOWzuRDlMGQic0qcz2afHRp6+fhwNpuh0IluroHv2DaGAQxRNpN5+fjw/iPHb7/2qvliGQUiggAhhURAYhPoQAq4/bpr9lx95StHj9//xE9/9NSzkzMzOce2bUtkMgBgiMho27bnS+XJ6ekNKwZzudx8qUzMAsPyJkpzC/HI+BFMcU2IKOs6zx8+/Jm/uPe2a66xlPrWgw8N9i2bL5aA2VEWkanUqr7vb1q79u23v/auW25ev3x5qVqdmp2dLRbni4vFUqVYrRbLlVK1WqqUKzWv5vtGa9uyRs+ePTo2qqRFTNDA0EnqyKhWqXaKdwSir/WWdWu3rVtXq9aUUpalctlsPpfJu9mufLaQzfQUCr1dhf7enhV9fYVsfuTM2e89+th3fvjAkZOnbNvOZbNCKs8YItPX3X3m7NTP/8zrlaXuf/SJL3zsIzfv3l2qVIVoYKSFC9QgQYI5IPODnzx5z3e+e25+Lp/LAaLjOIxY8z2FcNmmje+4487rd10WBMHBYydeOn7s1OSZyenpc7PzlWrF15oAQAhGFmHMGDW9Ycexbcc2RFFSLORs10mRQMyhku4UM6MQXhB41WpI62IhEpabIEJAS6psJtPfv2z1wODG1St3X7Tt8u3bsxn3qX0vfev+B144ctRnzDo2Inq1GhCVK5WubPbX3veed7/hdY5SzIwNxEvGo2OHIzURB7HhRYV87uzM7D88+NDQ8ROzCwsLlYq07V3bt777jts3rVm9d//L9z/22CvHji/WaiRQCGErZQsp41Q+ogAhMOL9R3GjYWOAEkcdAUXUryVioKYWiJuqKussHgSBKITEKMURZtcZw3gC0TAFxgSBNtogmy43c+m2rW9/3e2vue7aU+MT3/rhg88dGKpVq9353LKuwsVbt7zvTW9Yt3L5YrFcJ5bF4A8i4NGxwwn9LimqBwBjyLYs17X9IKjUasVKRQixdc26Fw4f+fxf/tXB4eOWFK7rSClBCkQ0RJ4XGKOlASlRoGBGQtBMxCCFsJWypAQRQcWpIDoKFgDAMNdKFUgRLFMViKGqRgIONPk6MMYggwSUUUc/0AwaQUqRcRxLSCLDxIZMteYF2ly8dctnP/zBW67YfXR0LAj8fC6bc7OuY3u1WtXzpJCpHg4xExgZj4wdTnemwwYSGhMRoBASEcG17ecOHvrE3X8WEOUzDhsmCuNRRoRCvrBjw4ZLNm1c1z9YyOcyrqOEZOCFYnnk9OkDJ4ZfOnrszPS0QchknIyyQ5uVLstFBCKqlapJhIwJA0YIQPR8v1qtAvPKwcGd27dftm3z5jVrugsFpZQxpub7xXLlxOTEgePDQ8MnFxcWkxoUIYQQslyrsTZ/+snffO3111aqNYaIiyIQQ6+KG3l2EVp2ZOwwN5ZitBZTU1QZJH79i186ODrSWygYTRACCeGtCFYO9q8aHAQGrQMynHXtvu6eNYPLt6xbu2Xt6v7enmK5vP/Q4Ueff/G5w0Nnzs0KITO2I6VgZk2GkJSURlO1WEmx7kAKQcRVz9NG93d1X3PJJa/bc+O1Oy/ryRemZuePj4weOnlybHLy3Nx81fdQCCEFAExOTU9MTSFHqiOci1SqVCptWb3qr//oC3HnnXYwIaZKcDEsRUgWr87daeABA7Nt2ycnJkcmz+RsR/sGMeoYIyKFg+OTZ4fHJhgBRZRiDVOuUmIhl103uPzanZfdcd11n/+1Dy+Uyz9+9pl/ffTxoeETi4F2HLuQz+pAzy8U3YwrpSQigYKYfT/wfN917cu3bbvrNbe9/sbre7q6Dg4P/+33frB3//6TpycXSmVjNACiEEJE6o4ZbKUsywJsCBuM1hnHGZuaGjl95uJNG6u1Wrr0P2GJJXWM4WKoVJF7mrfJmOpDxsQSRaVa1dooO0wEEiOLVBGcbVmWbVGcRxYAIgRUiI3RR8bGXj516r6HHr5k/YbXX3/9bVdfedete148eOjxF1/ctWP77u07ar7/8DNPf+P790/Pl4TAmucj0eqBgT3XXvX22197xUUXzS0WH3pq77888ti+oUPVWs12bMdxuvI5gUiphAjHNN10bgdTobthqNRqSgjmenU+Q0NjgzQ0pJqqZJPuVo1tyNAYk8m4lpKGWYoQpUqVbHBUpxPFMggmrOHmsHhBZrN2TkqtzUsnT75w6NA9//hPu7dt/Y2fe/fv/coHh8cnfvD4E46l3n3n7Zds2vixL3w5k8ncsGvnbddec+UlF1mWevHg0Ke+cvdP9u07fe6cUirjOm7GDaHUWAm2qU5v6oYVNv4iACVlzs0YQ9iQaWLAxtKzWBurJFJNiAQcsQNSdB0Wnq/XDS7fuHbtwVOnChmbTdDQTieWN5EwwJKaUwRALJXKmozjuAqldDLzpRIxLOvt/dFTz/z+vfeenZnVvvfgk3v//L9/6gdf+x+O4+Sz2UMnTv7Vd7/38N6nj4+OaeZsNtNdKCBzyP6JG2C0ACPpOmtMd8dBIUW5Utm2bv2G1asqXi1uFohx48CYLxzDi1FZytDoUD1QjSfcyMULe7pQLus+N3T4t776VaVUxlZGc/sGPgAITAiIIIXSWpdLpasu2vGm227dtHatQqwFQW++sH3D+h888cTn7v26z5yxLCCeWyzuuXL3G2668djI2FP79g8dHy5XK67rOK4jUITBbSLZIkUvbcFpEJMOQjEcKKXyAr9aqvzJJz9+543Xl8vVkMYP7SIdjMp+AADw0MjhdoW5zTXxYXqzkMs98tyzX7nvvjMzs4VM1laK6wWb6bIpBgQppacNEX3orW95/1vePDE1dWJ0VKCwbadUrf5k//4HfvJTIYRl26FGF0KWK+VisQQobEtmLEsIEXEjsIERn6he6lRBGIuPQEAhtdHlaq2/p+fjv/C+N+65uVyuyhbea6fMarsFasO7j9eIOJ/LTsxM//0DP3rkmWfPzS9Ylp1xHSkkQJwmg8i6+jro7+39zAc/eNPuy//0m9/8u+/fX/E8QBRSECILUXAdIGAmRAREJkYAv1oN+WdMBEkzinrRQDPPrJmLFkEIyAyGtOd5vqf7+3pff9ONv/CWN61fsXKhVIz9ytZSgritVd3NYRwaOYzpCqclOrQhAIMhsmzl2M7o2TN79+9/+uUDR8fGFktlZhYCLSFF6IwwSIS7P/nJLevWfPov7vn3558rOFkpZbTrQoJAStLmYYtXADZUrVQAGEXouiHHza5bOimkayqiUt2Qn6iN0VoTUd51t61bd/PVV95+/XVb163zPL/meW3aoWEaC2/puDc0epihQwNjTo0mnZMlIgLHVhnXDgI9dnZ66MSJA8PDw2PjZ8/NlKoVYpiZn7vjmmu++t8++at/8AdPHxzK57I1LwATGbfIS5UIAsMFAgIEJGMqpXJc4ofNJRTtuwExAwoAKYVj292F/MrBwU1rVl+yefPFmzdtXLM6l8l4nufV/NBTSlia9eQgJr0nCBurXQBAaaMtZXHCkU33l8R6+11MqqKZBQohQWszv1iWAlcPDGxYtfINN95Y9b35UmmxVCoWy+NTUwO93cVyaXpmxpHysq1bLt20OWM7IbCtyZBhAjJEZChs9B0uSAyGJd3QMe4aE4dwiChACamksizlKMtx7Fwm29OV6+vu7e/t6e/pybgOovAC36t5iwslFCilbKSWYV34khrCyGWuF3MCAT7y4mNrlq8KtMZ6nWJUroWNDMHkjaZ2UQwcmhghpJJSSaWklFJUfV9rPTI5Wa5Ud23fnnGc2CPjdN4kchOSNufYEFFjWh1iqgoVG9rVhGwow8ZorU3ULxtRCkx40enbMTcQpRMHGevNSJiFEKVSSY2fnlg1sLxh2JA0VYnjM6QEoYja07SkrsIShkBTEGhAZKIQjti0erWUqubVqrVa49c4FXIlR4k7ZMcaa/04PiZJV5SkJVT8J+p5yi1gZeTKtmOSN5hjZOb5xXl1dubc3OLCsu5erYMGxy9Fqm5p08SwFKYVhoaRLQ6CwPcDFEIK7Fzew6/mzVT9adve4Ny5rUITRaEjZ5qFENVqtVwuK01meHSkf1cfRzBx0kMs7qVJIbG6Q0ORqCkVp1PpTTENIgOb1m6rDcAYYp1x2ty4K1VJzHAe/4VbeTup5kFhP3xemqceRmlidm6OmIRj2eNnTk/NTFvKSjJCqXgG2/Vr5EbibienoLEDVJv/T0A7+Wbu2HOG/ze6voQ6Huutgvk8TWGAQQpVLpcXFuYtqVToNL18+NAt11wf+9dtmmyFW8xNhr/TbzRXh2K6dRO2NgiGpoAZ2zirHbwz7NDtF1s63cX+EqahXG7nejLx6bOnAVkIIYDZsqyZ+ZmhY0dsy2bunHvhJWlWSzTGYT7/hQxtBIjbtrBqJ13nLTRrJ7HcwjZkZimtM2cny5WyUhYghL4TOY5z5OSxE+MjjuPEOZlXLcv/Nx74//CXOZSV2XNnZ87alhXaQ5FUE1uWev7AvvGzk67jEtN5C5L+A1eB4f//I1yd+YW50dMjUlkCw/8wJCAJQBRCCoFP73tmdHLcddzzbNYSDaDwfNNGbHqBbWsS/qPk78LuZFn27NzM8KkTAqVEFWG40SohCERAVkIB4t4Xnzlw7FDY/pr5VcpySn93oCUhN1Fs2jNvOqotvnCRRD7PF+LqQSHExJmJY6dOIAohFApAgUIIFEJB1GufBaJBlkKCwv1Dr8wvLOy6+FJbWZQky0LMEpv7OKRIGNiqkts6GemVSTslCQrIzG2Vcb3zyvl6mBEiEGMns5fgSYha+yPjozNz845jSyGFQCFQYrQu/wtuqawtkHMyPgAAAABJRU5ErkJggg==" alt="Лого" />
+        <div>
+          <h1>Студія Стречінгу</h1>
+          <p id="todayDateSub">Графік тренувань та відвідуваність</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <input type="month" id="periodFilter" class="month-pill" onchange="renderAll()" />
+        <button class="btn btn-soft btn-sm" onclick="loadData()" title="Оновити">🔄</button>
+      </div>
+    </header>
+
+    <div id="setupBanner" class="card" style="background:#FFFBEB;border-color:#FDE68A;color:#92400E;display:none;">
+      ⚠️ Вставте посилання Google Apps Script (<code>/exec</code>) у рядок <code>API_URL</code> у файлі <code>index.html</code>.
+    </div>
+
+    <div class="desktop-tabs">
+      <button class="d-tab active" data-tab="today" onclick="switchTab('today')">Сьогодні і План</button>
+      <button class="d-tab" data-tab="calendar" onclick="switchTab('calendar')">Календар</button>
+      <button class="d-tab" data-tab="athletes" onclick="switchTab('athletes')">Спортсмени</button>
+      <button class="d-tab" data-tab="analytics" onclick="switchTab('analytics')">Аналітика</button>
+    </div>
+
+    <!-- TAB 1: TODAY & MONTHLY PLAN -->
+    <section id="tab-today" class="panel active">
+      <div class="card">
+        <div class="card-head">
+          <h2 id="planTitle">🎯 Виконання плану</h2>
+          <button class="btn btn-soft btn-sm" onclick="openPlanModal()">✏️ Змінити план</button>
+        </div>
+        <div class="kpi-grid" id="kpiGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>📅 Тренування сьогодні</h2>
+          <button class="btn btn-accent" onclick="openWorkoutModal()">➕ Додати тренування</button>
+        </div>
+        <div id="todayWorkoutsList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MONTHLY CALENDAR -->
+    <section id="tab-calendar" class="panel">
+      <div class="card">
+        <div class="card-head">
+          <h2 id="calTitle">📆 Графік по днях місяця</h2>
+          <button class="btn btn-accent btn-sm" onclick="openWorkoutModal(SELECTED_CAL_DATE)">➕ Додати на день</button>
+        </div>
+        <div class="cal-weekdays">
+          <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Нд</div>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 id="dayDetailTitle">Тренування за день</h2>
+        </div>
+        <div id="dayWorkoutsList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ATHLETES DATABASE -->
+    <section id="tab-athletes" class="panel">
+      <div class="card">
+        <div class="card-head">
+          <h2>👥 База спортсменів</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-soft btn-sm" onclick="openDictModal()">📚 Довідники</button>
+            <button class="btn btn-primary btn-sm" onclick="openAthleteModal()">➕ Новий спортсмен</button>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-bottom:14px;">
+          <input type="text" id="athSearch" placeholder="🔎 Пошук за ПІБ або телефоном..." oninput="renderAthletes()" />
+          <select id="athDeptFilter" onchange="renderAthletes()">
+            <option value="ALL">Усі відділи</option>
+          </select>
+        </div>
+        <div class="ath-grid" id="athletesGrid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: ANALYTICS & DYNAMICS -->
+    <section id="tab-analytics" class="panel">
+      <div class="card">
+        <div class="card-head"><h2>📈 Динаміка відвідувачів та тренувань по місяцях</h2></div>
+        <div class="chart-wrap"><canvas id="dynamicsChart"></canvas></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;">
+        <div class="card">
+          <div class="card-head"><h2>🧘 По типах тренувань (місяць)</h2></div>
+          <div id="typeStatsList"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>🏢 По відділах (місяць)</h2></div>
+          <div id="deptStatsList"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Mobile Bottom Nav -->
+  <nav class="mobile-nav">
+    <button class="m-tab active" data-tab="today" onclick="switchTab('today')">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Сьогодні</span>
+    </button>
+    <button class="m-tab" data-tab="calendar" onclick="switchTab('calendar')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>Календар</span>
+    </button>
+    <button class="m-tab" data-tab="athletes" onclick="switchTab('athletes')">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span>Спортсмени</span>
+    </button>
+    <button class="m-tab" data-tab="analytics" onclick="switchTab('analytics')">
+      <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span>Аналітика</span>
+    </button>
+  </nav>
+
+  <!-- MODAL: Edit Plan -->
+  <div id="planModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('planModal')">
+    <div class="modal">
+      <div class="modal-head"><h3>🎯 Коригувати план на місяць</h3><button class="close-x" onclick="closeModal('planModal')">✕</button></div>
+      <div class="form-group"><label>План тренувань (кількість)</label><input type="number" id="pWorkouts" inputmode="numeric" /></div>
+      <div class="form-group"><label>План відвідувань (людино-занять)</label><input type="number" id="pVisits" inputmode="numeric" /></div>
+      <div class="form-group"><label>План робочих днів</label><input type="number" id="pDays" inputmode="numeric" /></div>
+      <button class="btn btn-primary" style="width:100%;" onclick="submitPlan()">💾 Зберегти план</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Add / Edit Workout -->
+  <div id="workoutModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('workoutModal')">
+    <div class="modal">
+      <div class="modal-head"><h3 id="wModalTitle">➕ Нове тренування</h3><button class="close-x" onclick="closeModal('workoutModal')">✕</button></div>
+      <input type="hidden" id="wEditId" />
+      <div class="form-group"><label>Дата</label><input type="date" id="wDate" /></div>
+      <div class="form-group"><label>Час початку</label><input type="time" id="wTime" value="18:00" /></div>
+      <div class="form-group"><label>Тип тренування</label><select id="wType"></select></div>
+      <div class="form-group"><label>Нотатка (необов'язково)</label><input type="text" id="wNote" placeholder="Наприклад: зал №2, взяти ролики" /></div>
+      <button class="btn btn-primary" style="width:100%;" onclick="submitWorkout()">💾 Зберегти тренування</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Post-Workout Attendance Checklist -->
+  <div id="attModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('attModal')">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h3>👥 Хто був на тренуванні</h3>
+          <p id="attModalSub" style="font-size:13px;color:var(--muted);"></p>
+        </div>
+        <button class="close-x" onclick="closeModal('attModal')">✕</button>
+      </div>
+      <input type="hidden" id="attWorkoutId" />
+      <div style="display:flex;gap:8px;margin-bottom:8px;">
+        <input type="text" id="attSearch" placeholder="🔎 Пошук по імені..." oninput="renderAttChecklist()" style="flex:1;" />
+        <button class="btn btn-soft btn-sm" onclick="openAthleteModal(true)">➕ Новий</button>
+      </div>
+      <div id="attCountBadge" style="font-size:14px;font-weight:700;color:var(--primary);margin-bottom:6px;">Відмічено: 0</div>
+      <div class="att-list" id="attList"></div>
+      <button class="btn btn-primary" style="width:100%;" onclick="submitAttendance()">✅ Зберегти відвідування</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Add / Edit Athlete -->
+  <div id="athleteModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('athleteModal')">
+    <div class="modal">
+      <div class="modal-head"><h3 id="aModalTitle">👤 Новий спортсмен</h3><button class="close-x" onclick="closeModal('athleteModal')">✕</button></div>
+      <input type="hidden" id="aEditId" />
+      <input type="hidden" id="aReturnToAtt" value="0" />
+      <div class="form-group"><label>ПІБ</label><input type="text" id="aName" placeholder="Напр.: Коваленко Олена" /></div>
+      <div class="form-group"><label>Відділ</label><select id="aDept"></select></div>
+      <div class="form-group"><label>Номер телефону</label><input type="tel" id="aPhone" placeholder="+380 50 123 45 67" inputmode="tel" /></div>
+      <div class="form-group"><label>Нотатка (необов'язково)</label><input type="text" id="aNote" placeholder="Наприклад: травма коліна, улюблений час" /></div>
+      <button class="btn btn-primary" style="width:100%;" onclick="submitAthlete()">💾 Зберегти спортсмена</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Phone Contact Action Sheet (Call / Telegram / Viber / WhatsApp) -->
+  <div id="contactModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('contactModal')">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h3 id="cName">Спортсмен</h3>
+          <p id="cPhoneDisplay" style="font-size:15px;color:var(--primary);font-weight:700;"></p>
+        </div>
+        <button class="close-x" onclick="closeModal('contactModal')">✕</button>
+      </div>
+      <p style="font-size:14px;color:var(--muted);margin-bottom:8px;">Оберіть, як зв'язатися:</p>
+      <div class="contact-grid" id="contactLinks"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Quick Dictionaries (Departments & Workout Types) -->
+  <div id="dictModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('dictModal')">
+    <div class="modal">
+      <div class="modal-head"><h3>📚 Довідники (відділи і типи)</h3><button class="close-x" onclick="closeModal('dictModal')">✕</button></div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">
+        Можна додавати нові пункти тут або замінити списки цілком у вкладках <b>Departments</b> та <b>Workout_Types</b> у Google Таблиці.
+      </p>
+      <div class="form-group">
+        <label>Додати новий відділ</label>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="newDeptName" placeholder="Назва відділу" />
+          <button class="btn btn-primary btn-sm" onclick="addDict('department')">➕</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Додати новий тип тренування</label>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="newWtName" placeholder="Назва тренування" />
+          <input type="color" id="newWtColor" value="#1F5246" style="width:54px;padding:4px;" />
+          <button class="btn btn-primary btn-sm" onclick="addDict('workoutType')">➕</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // 🔗 ВСТАВТЕ ПОСИЛАННЯ GOOGLE APPS SCRIPT (закінчується на /exec):
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwzN-ViSWrH-Zk3etZS8nhSFStKe2CrGwuINNAnoyWSfuWEwHVxwItKFjHoJhzsnL2HOA/exec';
+    const LS_PIN_KEY = 'stretch_coach_pin_v1';
+
+    let DATA = null;
+    let SELECTED_CAL_DATE = '';
+    let ATT_CHECKED = new Set();
+    let DYN_CHART = null;
+
+    const MONTHS_UK = ['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
+
+    function esc(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function showToast(msg, isErr) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'toast' + (isErr ? ' err' : '');
+      el.style.display = 'block';
+      setTimeout(() => { el.style.display = 'none'; }, 3000);
+    }
+
+    function getPin() { return (localStorage.getItem(LS_PIN_KEY) || '').trim(); }
+
+    function showLock(errMsg) {
+      document.getElementById('pinInput').value = '';
+      const err = document.getElementById('lockError');
+      if (errMsg) { err.textContent = errMsg; err.style.display = 'block'; }
+      else { err.style.display = 'none'; }
+      document.getElementById('lockOverlay').classList.add('show');
+    }
+
+    function submitPin() {
+      const pin = (document.getElementById('pinInput').value || '').trim();
+      if (pin.length !== 6) {
+        showLock('Введіть 6 цифр PIN-коду');
+        return;
+      }
+      localStorage.setItem(LS_PIN_KEY, pin);
+      document.getElementById('lockOverlay').classList.remove('show');
+      loadData();
+    }
+
+    async function callApi(action, payload) {
+      if (!API_URL || API_URL.indexOf('https://script.google.com/') !== 0) {
+        document.getElementById('setupBanner').style.display = 'block';
+        throw new Error('Вставте посилання Apps Script у файл index.html');
+      }
+      const pin = getPin();
+      if (!pin) {
+        showLock();
+        throw new Error('Потрібен PIN-код');
+      }
+      const resp = await fetch(API_URL, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: action, pin: pin, payload: payload || {} }),
+      });
+      if (!resp.ok) throw new Error('Помилка з\'єднання (HTTP ' + resp.status + ')');
+      const json = await resp.json();
+      if (!json.ok) {
+        if (json.authError) {
+          localStorage.removeItem(LS_PIN_KEY);
+          showLock(json.error || 'Невірний PIN-код');
+        }
+        throw new Error(json.error || 'Помилка сервера');
+      }
+      return json.data;
+    }
+
+    async function loadData() {
+      try {
+        const res = await callApi('getDashboardData');
+        DATA = res;
+        document.getElementById('setupBanner').style.display = 'none';
+        const pf = document.getElementById('periodFilter');
+        if (!pf.value) pf.value = DATA.currentPeriod;
+        if (!SELECTED_CAL_DATE) SELECTED_CAL_DATE = DATA.today;
+        document.getElementById('todayDateSub').textContent = 'Сьогодні: ' + formatDateUk(DATA.today);
+        populateSelects();
+        renderAll();
+      } catch (err) {
+        if (err.message !== 'Потрібен PIN-код') showToast(err.message || String(err), true);
+      }
+    }
+
+    function formatDateUk(iso) {
+      if (!iso || iso.length < 10) return iso || '';
+      const p = iso.split('-');
+      return `${p[2]}.${p[1]}.${p[0]}`;
+    }
+
+    function typeColor(name) {
+      const wt = (DATA.workoutTypes || []).find(x => x.name === name);
+      return wt ? wt.color : '#1F5246';
+    }
+
+    function populateSelects() {
+      const wTypeSel = document.getElementById('wType');
+      wTypeSel.innerHTML = '';
+      (DATA.workoutTypes || []).forEach(wt => wTypeSel.add(new Option(wt.name, wt.name)));
+
+      const aDeptSel = document.getElementById('aDept');
+      const fDeptSel = document.getElementById('athDeptFilter');
+      const prevF = fDeptSel.value;
+      aDeptSel.innerHTML = '';
+      fDeptSel.innerHTML = '<option value="ALL">Усі відділи</option>';
+      (DATA.departments || []).forEach(d => {
+        aDeptSel.add(new Option(d.name, d.name));
+        fDeptSel.add(new Option(d.name, d.name));
+      });
+      if (prevF && Array.from(fDeptSel.options).some(o => o.value === prevF)) fDeptSel.value = prevF;
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('[data-tab]').forEach(el => el.classList.toggle('active', el.dataset.tab === tab));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      if (tab === 'analytics') renderAnalytics();
+      if (tab === 'calendar') renderCalendar();
+    }
+
+    function renderAll() {
+      if (!DATA) return;
+      renderTodayAndPlan();
+      renderCalendar();
+      renderAthletes();
+      renderAnalytics();
+    }
+
+    function renderTodayAndPlan() {
+      const period = document.getElementById('periodFilter').value || DATA.currentPeriod;
+      const mNum = parseInt(period.slice(5, 7), 10) || 1;
+      document.getElementById('planTitle').textContent = `🎯 План: ${MONTHS_UK[mNum - 1]} ${period.slice(0, 4)}`;
+
+      const plan = (DATA.plans && DATA.plans[period]) || { targetWorkouts: 24, targetVisits: 180, targetDays: 20 };
+      const mWorkouts = DATA.workouts.filter(w => w.period === period);
+      const conducted = mWorkouts.filter(w => w.status === 'Проведено' || w.attendeeCount > 0);
+      const totalWorkouts = mWorkouts.length;
+      const totalVisits = mWorkouts.reduce((acc, w) => acc + (w.attendeeCount || 0), 0);
+      const workDays = new Set(mWorkouts.map(w => w.date)).size;
+      const avgGroup = conducted.length > 0 ? (totalVisits / conducted.length).toFixed(1) : '0.0';
+
+      const pctW = plan.targetWorkouts > 0 ? Math.min(100, Math.round((totalWorkouts / plan.targetWorkouts) * 100)) : 0;
+      const pctV = plan.targetVisits > 0 ? Math.min(100, Math.round((totalVisits / plan.targetVisits) * 100)) : 0;
+      const pctD = plan.targetDays > 0 ? Math.min(100, Math.round((workDays / plan.targetDays) * 100)) : 0;
+
+      document.getElementById('kpiGrid').innerHTML = `
+        <div class="kpi-box">
+          <div class="kpi-label">Тренувань за місяць</div>
+          <div class="kpi-num">${totalWorkouts} <span class="plan-part">/ ${plan.targetWorkouts}</span></div>
+          <div class="kpi-sub">Виконано: <b>${pctW}%</b> (проведено: ${conducted.length})</div>
+          <div class="prog-track"><div class="prog-fill ${pctW >= 100 ? 'done' : ''}" style="width:${pctW}%"></div></div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Відвідувачів за місяць</div>
+          <div class="kpi-num">${totalVisits} <span class="plan-part">/ ${plan.targetVisits}</span></div>
+          <div class="kpi-sub">Виконано: <b>${pctV}%</b> плану</div>
+          <div class="prog-track"><div class="prog-fill ${pctV >= 100 ? 'done' : ''}" style="width:${pctV}%"></div></div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Робочих днів</div>
+          <div class="kpi-num">${workDays} <span class="plan-part">/ ${plan.targetDays}</span></div>
+          <div class="kpi-sub">Днів із заняттями: <b>${pctD}%</b></div>
+          <div class="prog-track"><div class="prog-fill ${pctD >= 100 ? 'done' : ''}" style="width:${pctD}%"></div></div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Середня група</div>
+          <div class="kpi-num">${avgGroup}</div>
+          <div class="kpi-sub">людей на 1 тренуванні</div>
+          <div class="prog-track"><div class="prog-fill" style="width:${Math.min(100, Number(avgGroup) * 10)}%"></div></div>
+        </div>
+      `;
+
+      const todayList = DATA.workouts.filter(w => w.date === DATA.today);
+      document.getElementById('todayWorkoutsList').innerHTML = renderWorkoutCardsHtml(
+        todayList,
+        'На сьогодні тренувань ще не додано. Натисніть «➕ Додати тренування».'
+      );
+    }
+
+    function renderWorkoutCardsHtml(list, emptyMsg) {
+      if (!list.length) {
+        return `<div style="text-align:center;padding:24px 12px;color:var(--muted);font-size:15px;">${emptyMsg}</div>`;
+      }
+      return list.map(w => {
+        const isDone = w.status === 'Проведено' || w.attendeeCount > 0;
+        const col = typeColor(w.workoutType);
+        const peopleHtml = w.attendees && w.attendees.length
+          ? w.attendees.map(p => esc(p.name)).join(', ')
+          : '<span style="color:var(--muted);">Ще нікого не відмічено</span>';
+        return `
+          <div class="workout-card ${isDone ? 'done' : ''}" style="border-left-color:${esc(col)}">
+            <div class="wc-top">
+              <div>
+                <span class="wc-time">${esc(w.time)}</span>
+                <span class="wc-type" style="background:${esc(col)}">${esc(w.workoutType)}</span>
+              </div>
+              <span class="wc-status ${isDone ? 'done' : ''}">${isDone ? '✅ Проведено (' + w.attendeeCount + ' чол.)' : '⏳ Заплановано'}</span>
+            </div>
+            ${w.note ? `<div style="font-size:13.5px;color:var(--muted);margin-top:6px;">📝 ${esc(w.note)}</div>` : ''}
+            <div class="wc-people"><b>Люди:</b> ${peopleHtml}</div>
+            <div class="wc-actions">
+              <button class="btn btn-primary btn-sm" onclick="openAttendanceModal('${esc(w.id)}')">👥 Відмітити хто був</button>
+              <button class="btn btn-soft btn-sm" onclick="openEditWorkoutModal('${esc(w.id)}')">✏️</button>
+              <button class="btn btn-soft btn-sm" onclick="removeWorkout('${esc(w.id)}')">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCalendar() {
+      if (!DATA) return;
+      const period = document.getElementById('periodFilter').value || DATA.currentPeriod;
+      const y = parseInt(period.slice(0, 4), 10);
+      const m = parseInt(period.slice(5, 7), 10);
+      document.getElementById('calTitle').textContent = `📆 ${MONTHS_UK[m - 1]} ${y}`;
+
+      const firstDay = new Date(y, m - 1, 1);
+      const startOffset = (firstDay.getDay() + 6) % 7; // Mon=0 .. Sun=6
+      const daysInMonth = new Date(y, m, 0).getDate();
+
+      const byDate = {};
+      DATA.workouts.filter(w => w.period === period).forEach(w => {
+        if (!byDate[w.date]) byDate[w.date] = [];
+        byDate[w.date].push(w);
+      });
+
+      let cells = '';
+      for (let i = 0; i < startOffset; i++) cells += '<div class="cal-day empty"></div>';
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ds = `${period}-${String(d).padStart(2, '0')}`;
+        const wList = byDate[ds] || [];
+        const isToday = ds === DATA.today;
+        const isSel = ds === SELECTED_CAL_DATE;
+        const dots = wList.map(w => `<span class="cal-dot" style="background:${esc(typeColor(w.workoutType))}"></span>`).join('');
+        const vis = wList.reduce((acc, w) => acc + (w.attendeeCount || 0), 0);
+        cells += `
+          <div class="cal-day ${isToday ? 'today' : ''} ${isSel ? 'selected' : ''}" onclick="selectCalDate('${ds}')">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="cal-day-num">${d}</span>
+              ${wList.length ? `<span class="cal-badge">${wList.length} тр.</span>` : ''}
+            </div>
+            <div class="cal-dots">${dots}</div>
+            ${vis > 0 ? `<div style="font-size:10.5px;color:var(--muted);font-weight:700;">👥 ${vis}</div>` : ''}
+          </div>
+        `;
+      }
+      document.getElementById('calGrid').innerHTML = cells;
+
+      if (!SELECTED_CAL_DATE || !SELECTED_CAL_DATE.startsWith(period)) {
+        SELECTED_CAL_DATE = (period === DATA.currentPeriod) ? DATA.today : `${period}-01`;
+      }
+      const dayWorkouts = byDate[SELECTED_CAL_DATE] || [];
+      document.getElementById('dayDetailTitle').textContent = `Тренування за ${formatDateUk(SELECTED_CAL_DATE)}`;
+      document.getElementById('dayWorkoutsList').innerHTML = renderWorkoutCardsHtml(
+        dayWorkouts,
+        'На цей день тренувань немає.'
+      );
+    }
+
+    function selectCalDate(ds) {
+      SELECTED_CAL_DATE = ds;
+      renderCalendar();
+    }
+
+    function renderAthletes() {
+      if (!DATA) return;
+      const q = (document.getElementById('athSearch').value || '').toLowerCase().trim();
+      const df = document.getElementById('athDeptFilter').value;
+      const list = DATA.athletes.filter(a => {
+        if (df !== 'ALL' && a.department !== df) return false;
+        if (q && !(a.name.toLowerCase().includes(q) || a.phone.toLowerCase().includes(q) || a.department.toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      const grid = document.getElementById('athletesGrid');
+      if (!list.length) {
+        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--muted);">Список порожній. Натисніть «➕ Новий спортсмен».</div>';
+        return;
+      }
+      grid.innerHTML = list.map(a => `
+        <div class="ath-card">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+              <div>
+                <div class="ath-name">${esc(a.name)}</div>
+                <div class="ath-dept">🏢 ${esc(a.department)} · Відвідувань: <b>${a.totalVisits}</b></div>
+              </div>
+              <div style="display:flex;gap:4px;">
+                <button class="btn btn-soft btn-sm" onclick="openEditAthleteModal('${esc(a.id)}')">✏️</button>
+                <button class="btn btn-soft btn-sm" onclick="removeAthlete('${esc(a.id)}')">🗑️</button>
+              </div>
+            </div>
+            ${a.comment ? `<div style="font-size:13px;color:var(--muted);margin-top:6px;">📝 ${esc(a.comment)}</div>` : ''}
+          </div>
+          ${a.phone ? `<button class="phone-btn" onclick="openContactModal('${esc(a.name).replace(/'/g,"\\'")}','${esc(a.phone)}')">📞 ${esc(a.phone)}</button>` : '<div style="font-size:13px;color:var(--muted);">Телефон не вказано</div>'}
+        </div>
+      `).join('');
+    }
+
+    function normalizePhoneForLinks(raw) {
+      let digits = String(raw || '').replace(/[^\d+]/g, '');
+      if (digits.startsWith('0')) digits = '+38' + digits;
+      else if (digits.startsWith('380')) digits = '+' + digits;
+      else if (!digits.startsWith('+') && digits.length >= 9) digits = '+' + digits;
+      const noPlus = digits.replace(/^\+/, '');
+      return { intl: digits, noPlus: noPlus };
+    }
+
+    function openContactModal(name, phone) {
+      const p = normalizePhoneForLinks(phone);
+      document.getElementById('cName').textContent = name;
+      document.getElementById('cPhoneDisplay').textContent = p.intl || phone;
+      const encodedPlus = encodeURIComponent(p.intl);
+      document.getElementById('contactLinks').innerHTML = `
+        <a class="c-btn c-call" href="tel:${p.intl}">📞 Звичайний дзвінок</a>
+        <a class="c-btn c-tg" href="https://t.me/${p.intl}" target="_blank" rel="noopener noreferrer">💬 Відкрити в Telegram</a>
+        <a class="c-btn c-viber" href="viber://chat?number=${encodedPlus}">💜 Відкрити у Viber</a>
+        <a class="c-btn c-wa" href="https://wa.me/${p.noPlus}" target="_blank" rel="noopener noreferrer">💚 Відкрити у WhatsApp</a>
+      `;
+      document.getElementById('contactModal').classList.add('open');
+    }
+
+    function renderAnalytics() {
+      if (!DATA) return;
+      const period = document.getElementById('periodFilter').value || DATA.currentPeriod;
+
+      // 1. Monthly accumulated dynamics across all months
+      const byPeriod = {};
+      DATA.workouts.forEach(w => {
+        if (!byPeriod[w.period]) byPeriod[w.period] = { workouts: 0, visits: 0 };
+        byPeriod[w.period].workouts += 1;
+        byPeriod[w.period].visits += (w.attendeeCount || 0);
+      });
+      const periods = Object.keys(byPeriod).sort();
+      const ctx = document.getElementById('dynamicsChart').getContext('2d');
+      if (DYN_CHART) DYN_CHART.destroy();
+      DYN_CHART = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: periods.map(p => `${MONTHS_UK[parseInt(p.slice(5,7),10)-1]} ${p.slice(0,4)}`),
+          datasets: [
+            { label: 'Відвідувачів', data: periods.map(p => byPeriod[p].visits), backgroundColor: '#1F5246', borderRadius: 6 },
+            { label: 'Тренувань', data: periods.map(p => byPeriod[p].workouts), backgroundColor: '#D47A5E', borderRadius: 6 },
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      // 2. Breakdown by workout type for selected month
+      const mWorkouts = DATA.workouts.filter(w => w.period === period);
+      const tMap = {};
+      mWorkouts.forEach(w => {
+        if (!tMap[w.workoutType]) tMap[w.workoutType] = { cnt: 0, vis: 0 };
+        tMap[w.workoutType].cnt += 1;
+        tMap[w.workoutType].vis += (w.attendeeCount || 0);
+      });
+      const tKeys = Object.keys(tMap).sort((a,b) => tMap[b].vis - tMap[a].vis);
+      document.getElementById('typeStatsList').innerHTML = tKeys.length
+        ? tKeys.map(k => `<div class="stat-row"><span><b>${esc(k)}</b> (${tMap[k].cnt} тр.)</span><b>${tMap[k].vis} відв.</b></div>`).join('')
+        : '<div style="color:var(--muted);padding:12px 0;">Немає даних за обраний місяць</div>';
+
+      // 3. Breakdown by department for selected month
+      const dMap = {};
+      DATA.attendance.filter(a => a.period === period).forEach(a => {
+        dMap[a.department] = (dMap[a.department] || 0) + 1;
+      });
+      const dKeys = Object.keys(dMap).sort((a,b) => dMap[b] - dMap[a]);
+      document.getElementById('deptStatsList').innerHTML = dKeys.length
+        ? dKeys.map(k => `<div class="stat-row"><span><b>${esc(k)}</b></span><b>${dMap[k]} відв.</b></div>`).join('')
+        : '<div style="color:var(--muted);padding:12px 0;">Немає відмічених відвідувань за обраний місяць</div>';
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function openPlanModal() {
+      const period = document.getElementById('periodFilter').value || DATA.currentPeriod;
+      const plan = (DATA.plans && DATA.plans[period]) || { targetWorkouts: 24, targetVisits: 180, targetDays: 20 };
+      document.getElementById('pWorkouts').value = plan.targetWorkouts;
+      document.getElementById('pVisits').value = plan.targetVisits;
+      document.getElementById('pDays').value = plan.targetDays;
+      document.getElementById('planModal').classList.add('open');
+    }
+
+    async function submitPlan() {
+      const period = document.getElementById('periodFilter').value || DATA.currentPeriod;
+      try {
+        const res = await callApi('saveMonthlyPlan', {
+          period: period,
+          targetWorkouts: document.getElementById('pWorkouts').value,
+          targetVisits: document.getElementById('pVisits').value,
+          targetDays: document.getElementById('pDays').value,
+        });
+        closeModal('planModal');
+        showToast(res.message);
+        await loadData();
+      } catch (err) { showToast(err.message, true); }
+    }
+
+    function openWorkoutModal(prefillDate) {
+      document.getElementById('wEditId').value = '';
+      document.getElementById('wModalTitle').textContent = '➕ Нове тренування';
+      document.getElementById('wDate').value = prefillDate || DATA.today;
+      document.getElementById('wTime').value = '18:00';
+      document.getElementById('wNote').value = '';
+      document.getElementById('workoutModal').classList.add('open');
+    }
+
+    function openEditWorkoutModal(id) {
+      const w = DATA.workouts.find(x => x.id === id);
+      if (!w) return;
+      document.getElementById('wEditId').value = w.id;
+      document.getElementById('wModalTitle').textContent = '✏️ Редагувати тренування';
+      document.getElementById('wDate').value = w.date;
+      document.getElementById('wTime').value = w.time;
+      document.getElementById('wType').value = w.workoutType;
+      document.getElementById('wNote').value = w.note || '';
+      document.getElementById('workoutModal').classList.add('open');
+    }
+
+    async function submitWorkout() {
+      const id = document.getElementById('wEditId').value.trim();
+      const payload = {
+        id: id,
+        date: document.getElementById('wDate').value,
+        time: document.getElementById('wTime').value,
+        workoutType: document.getElementById('wType').value,
+        note: document.getElementById('wNote').value.trim(),
+      };
+      try {
+        const res = await callApi(id ? 'updateWorkout' : 'addWorkout', payload);
+        closeModal('workoutModal');
+        showToast(res.message);
+        await loadData();
+      } catch (err) { showToast(err.message, true); }
+    }
+
+    async function removeWorkout(id) {
+      if (!confirm('Видалити це тренування та його відвідування?')) return;
+      try {
+        const res = await callApi('deleteWorkout', { id: id });
+        showToast(res.message);
+        await loadData();
+      } catch (err) { showToast(err.message, true); }
+    }
+
+    function openAttendanceModal(wid) {
+      const w = DATA.workouts.find(x => x.id === wid);
+      if (!w) return;
+      document.getElementById('attWorkoutId').value = wid;
+      document.getElementById('attModalSub').textContent = `${formatDateUk(w.date)} о ${w.time} · ${w.workoutType}`;
+      document.getElementById('attSearch').value = '';
+      ATT_CHECKED = new Set((w.attendees || []).map(a => a.athleteId));
+      renderAttChecklist();
+      document.getElementById('attModal').classList.add('open');
+    }
+
+    function renderAttChecklist() {
+      const q = (document.getElementById('attSearch').value || '').toLowerCase().trim();
+      const list = DATA.athletes.filter(a => !q || a.name.toLowerCase().includes(q) || a.department.toLowerCase().includes(q));
+      document.getElementById('attCountBadge').textContent = `Відмічено: ${ATT_CHECKED.size} чол.`;
+      if (!list.length) {
+        document.getElementById('attList').innerHTML = '<div style="padding:18px;text-align:center;color:var(--muted);">Немає спортсменів. Натисніть «➕ Новий».</div>';
+        return;
+      }
+      document.getElementById('attList').innerHTML = list.map(a => {
+        const chk = ATT_CHECKED.has(a.id);
+        return `
+          <label class="att-item ${chk ? 'checked' : ''}" style="margin:0;">
+            <input type="checkbox" ${chk ? 'checked' : ''} onchange="toggleAttCheck('${esc(a.id)}', this.checked)" />
+            <div>
+              <div style="font-weight:700;">${esc(a.name)}</div>
+              <div style="font-size:12.5px;color:var(--muted);">${esc(a.department)}</div>
+            </div>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function toggleAttCheck(aid, isChecked) {
+      if (isChecked) ATT_CHECKED.add(aid);
+      else ATT_CHECKED.delete(aid);
+      renderAttChecklist();
+    }
+
+    async function submitAttendance() {
+      const wid = document.getElementById('attWorkoutId').value;
+      try {
+        const res = await callApi('saveAttendance', { workoutId: wid, athleteIds: Array.from(ATT_CHECKED) });
+        closeModal('attModal');
+        showToast(res.message);
+        await loadData();
+      } catch (err) { showToast(err.message, true); }
+    }
+
+    function openAthleteModal(returnToAtt) {
+      document.getElementById('aEditId').value = '';
+      document.getElementById('aReturnToAtt').value = returnToAtt ? '1' : '0';
+      document.getElementById('aModalTitle').textContent = '👤 Новий спортсмен';
+      document.getElementById('aName').value = '';
+      document.getElementById('aPhone').value = '';
+      document.getElementById('aNote').value = '';
+      document.getElementById('athleteModal').classList.add('open');
+    }
+
+    function openEditAthleteModal(id) {
+      const a = DATA.athletes.find(x => x.id === id);
+      if (!a) return;
+      document.getElementById('aEditId').value = a.id;
+      document.getElementById('aReturnToAtt').value = '0';
+      document.getElementById('aModalTitle').textContent = '✏️ Редагувати спортсмена';
+      document.getElementById('aName').value = a.name;
+      document.getElementById('aDept').value = a.department;
+      document.getElementById('aPhone').value = a.phone;
+      document.getElementById('aNote').value = a.comment || '';
+      document.getElementById('athleteModal').classList.add('open');
+    }
+
+    async function submitAthlete() {
+      const id = document.getElementById('aEditId').value.trim();
+      const returnToAtt = document.getElementById('aReturnToAtt').value === '1';
+      const payload = {
+        id: id,
+        name: document.getElementById('aName').value.trim(),
+        department: document.getElementById('aDept').value,
+        phone: document.getElementById('aPhone').value.trim(),
+        comment: document.getElementById('aNote').value.trim(),
+      };
+      try {
+        const res = await callApi(id ? 'updateAthlete' : 'addAthlete', payload);
+        closeModal('athleteModal');
+        showToast(res.message);
+        await loadData();
+        if (returnToAtt && res.id) {
+          ATT_CHECKED.add(res.id);
+          renderAttChecklist();
+        }
+      } catch (err) { showToast(err.message, true); }
+    }
+
+    async function removeAthlete(id) {
+      if (!confirm('Прибрати спортсмена зі списку? (Його минулі відвідування в статистиці збережуться)')) return;
+      try {
+        const res = await callApi('deleteAthlete', { id: id });
+        showToast(res.message);
+        await loadData();
+      } catch (err) { showToast(err.message, true); }
+    }
+
+    function openDictModal() { document.getElementById('dictModal').classList.add('open'); }
+
+    async function addDict(dictType) {
+      const name = dictType === 'department'
+        ? document.getElementById('newDeptName').value.trim()
+        : document.getElementById('newWtName').value.trim();
+      const color = dictType === 'workoutType' ? document.getElementById('newWtColor').value : '';
+      try {
+        const res = await callApi('addDictionaryItem', { dictType: dictType, name: name, color: color });
+        if (dictType === 'department') document.getElementById('newDeptName').value = '';
+        else document.getElementById('newWtName').value = '';
+        showToast(res.message);
+        await loadData();
+      } catch (err) { showToast(err.message, true); }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (!getPin()) showLock();
+      else loadData();
+    });
+  </script>
+</body>
+</html>
